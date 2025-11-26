@@ -5,7 +5,7 @@
 
 // URL base del API - en desarrollo usa el proxy de Vite, en producción usa la URL completa
 export const API_BASE_URL = import.meta.env.PROD
-  ? 'http://localhost:8080' // Cambiar por la URL de producción cuando sea necesario
+  ? 'http://localhost:8080/api' // Cambiar por la URL de producción cuando sea necesario
   : '/api' // En desarrollo, usa el proxy configurado en vite.config.js
 
 // Configuración por defecto para las peticiones

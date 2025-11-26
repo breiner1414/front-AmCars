@@ -1,8 +1,17 @@
 import { useState } from 'react'
 import apiService from './services/api.service.js'
+import RegisterOwner from './components/RegisterOwner.jsx'
+import RegisterMechanic from './components/RegisterMechanic.jsx'
+import Notification from './components/Notification.jsx'
 import './App.css'
 
 function App() {
+  // Estado para controlar la vista actual: 'login', 'registerOwner', 'registerMechanic', 'selectRegister'
+  const [currentView, setCurrentView] = useState('login')
+
+  // Estado para notificaciones
+  const [notification, setNotification] = useState(null)
+
   // Estados para el formulario de login
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -37,8 +46,101 @@ function App() {
     }
   }
 
+  // Renderizar vista de selección de registro
+  if (currentView === 'selectRegister') {
+    return (
+      <div className="login-container">
+        <div className="login-background">
+          <div className="car-icon">🚗</div>
+          <div className="motorcycle-icon">🏍️</div>
+          <div className="gear-icon">⚙️</div>
+          <div className="bell-icon">🔔</div>
+          <div className="phone-icon">📱</div>
+        </div>
+
+        <div className="login-card" style={{ maxWidth: '500px' }}>
+          <div className="login-header">
+            <div className="logo-container">
+              <span className="logo-icon">📝</span>
+              <h1 className="login-title">Registro</h1>
+            </div>
+            <p className="login-subtitle">Selecciona el tipo de cuenta</p>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
+            <button
+              type="button"
+              className="login-button"
+              onClick={() => setCurrentView('registerOwner')}
+              style={{ width: '100%' }}
+            >
+              <span>🚗</span>
+              Registrarse como Propietario
+            </button>
+            <button
+              type="button"
+              className="register-button"
+              onClick={() => setCurrentView('registerMechanic')}
+              style={{ width: '100%' }}
+            >
+              <span>🔧</span>
+              Registrarse como Mecánico
+            </button>
+          </div>
+
+          <div style={{ marginTop: '2rem', textAlign: 'center' }}>
+            <button
+              type="button"
+              className="forgot-password-link"
+              onClick={() => setCurrentView('login')}
+              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+            >
+              <span>←</span>
+              Volver al Login
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Función para mostrar notificación y redirigir al login
+  const handleRegisterSuccess = (message) => {
+    setNotification({ message, type: 'success' })
+    setCurrentView('login')
+  }
+
+  // Renderizar vista de registro de propietario
+  if (currentView === 'registerOwner') {
+    return (
+      <RegisterOwner
+        onBack={() => setCurrentView('selectRegister')}
+        onSuccess={handleRegisterSuccess}
+      />
+    )
+  }
+
+  // Renderizar vista de registro de mecánico
+  if (currentView === 'registerMechanic') {
+    return (
+      <RegisterMechanic
+        onBack={() => setCurrentView('selectRegister')}
+        onSuccess={handleRegisterSuccess}
+      />
+    )
+  }
+
+  // Vista de login (por defecto)
   return (
-    <div className="login-container">
+    <>
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          onClose={() => setNotification(null)}
+        />
+      )}
+      <div className="login-container">
       <div className="login-background">
         <div className="car-icon">🚗</div>
         <div className="motorcycle-icon">🏍️</div>
@@ -112,10 +214,7 @@ function App() {
             <button
               type="button"
               className="register-button"
-              onClick={() => {
-                // Aquí puedes agregar la lógica para el registro
-                console.log('Registro')
-              }}
+              onClick={() => setCurrentView('selectRegister')}
             >
               <span>📝</span>
               Registrarte
@@ -178,6 +277,7 @@ function App() {
         </div>
       </div>
     </div>
+    </>
   )
 }
 
